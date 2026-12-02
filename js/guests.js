@@ -17,7 +17,7 @@ function applyGuestFilters(list){
     if(guestsFilter.side !== 'all' && g.side !== guestsFilter.side) return false;
     if(guestsFilter.status !== 'all' && g.status !== guestsFilter.status) return false;
     if(term){
-      const haystack = `${g.name} ${g.phone||''} ${g.email||''}`.toLowerCase();
+      const haystack = `${g.name} ${g.phone||''} ${g.email||''} ${g.notes||''}`.toLowerCase();
       if(!haystack.includes(term)) return false;
     }
     return true;
@@ -43,6 +43,7 @@ function renderGuests(){
       <td data-label="טלפון">${phoneCell}</td>
       <td data-label="מייל">${emailCell}</td>
       <td data-label="צפי מתנה">${money(g.giftAmount||0)}</td>
+      <td data-label="הערות">${escapeHtml(g.notes||'—')}</td>
       <td data-label="" style="white-space:nowrap;">
         <button class="btn secondary" data-edit-guest="${g.id}" style="color:var(--gold-deep);border-color:var(--gold-deep);margin-left:6px;">עריכה</button>
         <button class="btn secondary" data-del-guest="${g.id}">מחיקה</button>
@@ -75,6 +76,7 @@ function renderGuests(){
       document.getElementById('g-phone').value = g.phone || '';
       document.getElementById('g-email').value = g.email || '';
       document.getElementById('g-gift').value = g.giftAmount || '';
+      document.getElementById('g-notes').value = g.notes || '';
       setFieldValidity('g-phone', 'g-phone-error', true, '');
       setFieldValidity('g-email', 'g-email-error', true, '');
       document.getElementById('guestFormTitle').textContent = 'עריכת מוזמן';
@@ -116,6 +118,7 @@ function cancelGuestEdit(){
   document.getElementById('g-phone').value='';
   document.getElementById('g-email').value='';
   document.getElementById('g-gift').value='';
+  document.getElementById('g-notes').value='';
   document.getElementById('g-side').selectedIndex = 0;
   document.getElementById('g-status').selectedIndex = 0;
   setFieldValidity('g-phone', 'g-phone-error', true, '');
@@ -148,7 +151,8 @@ document.getElementById('add-guest-form').addEventListener('submit', async (e)=>
     table: document.getElementById('g-table').value.trim(),
     phone,
     email,
-    giftAmount: Number(document.getElementById('g-gift').value) || 0
+    giftAmount: Number(document.getElementById('g-gift').value) || 0,
+    notes: document.getElementById('g-notes').value.trim()
   };
 
   const wasEditing = !!editingGuestId;
@@ -253,7 +257,8 @@ document.getElementById('exportGuestsBtn').addEventListener('click', ()=>{
       'שולחן': g.table || '',
       'טלפון': g.phone || '',
       'מייל': g.email || '',
-      'צפי מתנה': g.giftAmount || 0
+      'צפי מתנה': g.giftAmount || 0,
+      'הערות': g.notes || ''
     }));
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
