@@ -2,26 +2,19 @@
 function computeBudgetTotals(){
   const vendorsTotal = state.vendors.reduce((s,v)=>s+(v.cost||0),0);
   const vendorsPaid = state.vendors.reduce((s,v)=>s+(v.deposit||0),0);
-  const attractionsTotal = state.attractions.reduce((s,a)=>s+(a.price||0),0);
-  const gettingReadyTotal = state.gettingReady.reduce((s,v)=>s+(v.price||0),0);
   return {
-    vendorsTotal, vendorsPaid, attractionsTotal, gettingReadyTotal,
-    total: vendorsTotal + attractionsTotal + gettingReadyTotal,
-    // only vendors track payments today; attractions/getting-ready have no payment schedule yet
+    vendorsTotal,
+    total: vendorsTotal,
     paid: vendorsPaid
   };
 }
 
 function renderBudget(){
-  const { vendorsTotal, vendorsPaid, attractionsTotal, gettingReadyTotal, total, paid } = computeBudgetTotals();
+  const { total, paid } = computeBudgetTotals();
 
   document.getElementById('b-total').textContent = money(total);
   document.getElementById('b-paid').textContent = money(paid);
   document.getElementById('b-left').textContent = money(total-paid);
-
-  document.getElementById('b-vendorsTotal').textContent = money(vendorsTotal);
-  document.getElementById('b-attractionsTotal').textContent = money(attractionsTotal);
-  document.getElementById('b-gettingReadyTotal').textContent = money(gettingReadyTotal);
 
   // ---- Expected gift income vs expenses ----
   const expectedIncome = state.guests.reduce((s,g)=>s+(g.giftAmount||0),0);
@@ -72,13 +65,11 @@ function renderBudget(){
     }
   }
 
-  // ---- Breakdown by category (vendor categories + attractions + getting-ready) ----
+  // ---- Breakdown by vendor category ----
   const byCategory = {};
   state.vendors.forEach(v=>{
     byCategory[v.category] = (byCategory[v.category]||0) + (v.cost||0);
   });
-  if(attractionsTotal > 0) byCategory['אטרקציות'] = attractionsTotal;
-  if(gettingReadyTotal > 0) byCategory['וילות התארגנות'] = gettingReadyTotal;
 
   const container = document.getElementById('budgetBars');
   container.innerHTML = '';

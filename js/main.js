@@ -1,5 +1,5 @@
 const DEFAULT_VENUE_COMMITMENT = 450;
-let state = { guests: [], vendors: [], tasks: [], attractions: [], gettingReady: [], budgetTarget: 0, venueCommitment: DEFAULT_VENUE_COMMITMENT };
+let state = { guests: [], vendors: [], tasks: [], budgetTarget: 0, venueCommitment: DEFAULT_VENUE_COMMITMENT };
 
 const DEFAULT_TASKS = [
   'לקבוע תאריך ולסגור אולם',
@@ -32,8 +32,6 @@ async function loadState(){
   state.guests = await Repository.guests.list();
   state.vendors = await Repository.vendors.list();
   state.tasks = await Repository.tasks.list();
-  state.attractions = await Repository.attractions.list();
-  state.gettingReady = await Repository.gettingReady.list();
   state.budgetTarget = await storageAdapter.getSetting('budgetTarget', 0);
   state.venueCommitment = await storageAdapter.getSetting('venueCommitment', DEFAULT_VENUE_COMMITMENT);
   renderAll();
@@ -46,8 +44,6 @@ function renderAll(){
   renderBudget();
   renderOverview();
   renderTasks();
-  renderAttractions();
-  renderGettingReady();
 }
 
 // ---- Tabs ----
@@ -70,8 +66,6 @@ document.getElementById('exportBackupBtn').addEventListener('click', ()=>{
     guests: state.guests,
     vendors: state.vendors,
     tasks: state.tasks,
-    attractions: state.attractions,
-    gettingReady: state.gettingReady,
     budgetTarget: state.budgetTarget,
     venueCommitment: state.venueCommitment
   };
@@ -100,9 +94,9 @@ document.getElementById('restoreFile').addEventListener('change', async (e)=>{
     if(!Array.isArray(data.guests) || !Array.isArray(data.vendors) || !Array.isArray(data.tasks)){
       throw new Error('invalid backup format');
     }
-    // attractions/gettingReady/budgetTarget didn't exist in backups taken before those features — default rather than reject
-    const attractions = Array.isArray(data.attractions) ? data.attractions : [];
-    const gettingReady = Array.isArray(data.gettingReady) ? data.gettingReady : [];
+    // budgetTarget didn't exist in backups taken before that feature — default rather than reject.
+    // Older backups may still contain attractions/gettingReady fields from before that
+    // category was removed — they're simply ignored here, not restored.
     const budgetTarget = typeof data.budgetTarget === 'number' ? data.budgetTarget : 0;
     const venueCommitment = typeof data.venueCommitment === 'number' ? data.venueCommitment : DEFAULT_VENUE_COMMITMENT;
     const confirmed = await confirmAction('שחזור מגיבוי יחליף את כל המידע הקיים כרגע באתר. להמשיך?');
@@ -110,15 +104,11 @@ document.getElementById('restoreFile').addEventListener('change', async (e)=>{
     await Repository.guests.replaceAll(data.guests);
     await Repository.vendors.replaceAll(data.vendors);
     await Repository.tasks.replaceAll(data.tasks);
-    await Repository.attractions.replaceAll(attractions);
-    await Repository.gettingReady.replaceAll(gettingReady);
     await storageAdapter.setSetting('budgetTarget', budgetTarget);
     await storageAdapter.setSetting('venueCommitment', venueCommitment);
     state.guests = data.guests;
     state.vendors = data.vendors;
     state.tasks = data.tasks;
-    state.attractions = attractions;
-    state.gettingReady = gettingReady;
     state.budgetTarget = budgetTarget;
     state.venueCommitment = venueCommitment;
     renderAll();

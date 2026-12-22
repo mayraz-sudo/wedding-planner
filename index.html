@@ -71,8 +71,6 @@
   <nav class="tabs">
     <button data-tab="overview" class="active">סקירה כללית</button>
     <button data-tab="guests">רשימת מוזמנים</button>
-    <button data-tab="attractions">אטרקציות</button>
-    <button data-tab="gettingready">וילות התארגנות</button>
     <button data-tab="vendors">ספקים</button>
     <button data-tab="budget">תקציב</button>
     <button data-tab="tasks">משימות</button>
@@ -193,120 +191,6 @@
     </div>
   </section>
 
-  <!-- ATTRACTIONS -->
-  <section class="tab" id="tab-attractions">
-    <div class="card">
-      <h3 id="attractionFormTitle">הוספת אטרקציה</h3>
-      <form id="add-attraction-form" novalidate>
-        <div class="form-grid">
-          <div><label for="a-name">שם האטרקציה</label><input id="a-name" placeholder="למשל: פינת קפה"></div>
-          <div><label for="a-category">סוג</label>
-            <select id="a-category">
-              <option>מוזיקה / DJ</option>
-              <option>קוסם / להטוטן</option>
-              <option>פינת קפה / בר</option>
-              <option>מיצג אש / להבות</option>
-              <option>צלם רחוב / פיוטו-בות</option>
-              <option>אטרקציית ילדים</option>
-              <option>השכרת ציוד</option>
-              <option>אחר</option>
-            </select>
-          </div>
-          <div><label for="a-price">מחיר (₪)</label><input id="a-price" type="number" min="0" placeholder="0"></div>
-          <div>
-            <label for="a-phone">טלפון</label>
-            <input id="a-phone" type="tel" placeholder="050-1234567" dir="ltr" style="text-align:right;" aria-describedby="a-phone-error">
-            <div class="field-error" id="a-phone-error" aria-live="polite"></div>
-          </div>
-          <div>
-            <label for="a-link">קישור למסמך מצורף</label>
-            <input id="a-link" type="url" placeholder="https://..." dir="ltr" style="text-align:right;" aria-describedby="a-link-error">
-            <div class="field-error" id="a-link-error" aria-live="polite"></div>
-          </div>
-        </div>
-        <div style="margin-bottom:12px;"><label for="a-notes">הערות</label><input id="a-notes" placeholder="פרטים נוספים, זמינות וכו׳"></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn" id="addAttractionBtn" type="submit">הוספת אטרקציה</button>
-          <button class="btn secondary" id="cancelAttractionEditBtn" type="button" style="display:none;">ביטול עריכה</button>
-        </div>
-      </form>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 14px;">האטרקציות שלי</h3>
-      <div class="toolbar">
-        <input type="search" id="a-search" placeholder="חיפוש לפי שם, סוג או הערות...">
-        <select id="a-filter-category">
-          <option value="all">כל הסוגים</option>
-          <option>מוזיקה / DJ</option>
-          <option>קוסם / להטוטן</option>
-          <option>פינת קפה / בר</option>
-          <option>מיצג אש / להבות</option>
-          <option>צלם רחוב / פיוטו-בות</option>
-          <option>אטרקציית ילדים</option>
-          <option>השכרת ציוד</option>
-          <option>אחר</option>
-        </select>
-      </div>
-      <div class="table-wrap">
-        <table id="attractionsTable">
-          <thead><tr><th>שם</th><th>סוג</th><th>מחיר</th><th>טלפון</th><th>קישור</th><th>הערות</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="empty" id="attractionsEmpty" style="display:none;">עדיין לא הוספת אטרקציות.</div>
-      <div class="empty" id="attractionsNoMatch" style="display:none;">אין אטרקציות שתואמות לחיפוש/סינון.</div>
-    </div>
-  </section>
-
-  <!-- GETTING READY VILLAS -->
-  <section class="tab" id="tab-gettingready">
-    <div class="card">
-      <h3 id="gettingReadyFormTitle">הוספת וילת התארגנות</h3>
-      <form id="add-gettingready-form" novalidate>
-        <div class="form-grid">
-          <div><label for="gr-name">שם העסק</label><input id="gr-name" placeholder="למשל: וילת האגם"></div>
-          <div><label for="gr-contact">איש קשר</label><input id="gr-contact" placeholder="שם איש/אשת קשר"></div>
-          <div>
-            <label for="gr-phone">טלפון</label>
-            <input id="gr-phone" type="tel" placeholder="050-1234567" dir="ltr" style="text-align:right;" aria-describedby="gr-phone-error">
-            <div class="field-error" id="gr-phone-error" aria-live="polite"></div>
-          </div>
-          <div><label for="gr-price">מחיר (₪)</label><input id="gr-price" type="number" min="0" placeholder="0"></div>
-          <div><label for="gr-address">כתובת</label><input id="gr-address" placeholder="עיר, רחוב ומספר"></div>
-          <div>
-            <label for="gr-maps">קישור למפות</label>
-            <input id="gr-maps" type="url" placeholder="https://maps.google.com/..." dir="ltr" style="text-align:right;" aria-describedby="gr-maps-error">
-            <div class="field-error" id="gr-maps-error" aria-live="polite"></div>
-          </div>
-          <div>
-            <label for="gr-link">קישור למסמך מצורף</label>
-            <input id="gr-link" type="url" placeholder="https://..." dir="ltr" style="text-align:right;" aria-describedby="gr-link-error">
-            <div class="field-error" id="gr-link-error" aria-live="polite"></div>
-          </div>
-        </div>
-        <div style="margin-bottom:12px;"><label for="gr-notes">הערות</label><input id="gr-notes" placeholder="פרטים נוספים, שעות כניסה וכו׳"></div>
-        <div style="display:flex;gap:10px;">
-          <button class="btn" id="addGettingReadyBtn" type="submit">הוספת וילה</button>
-          <button class="btn secondary" id="cancelGettingReadyEditBtn" type="button" style="display:none;">ביטול עריכה</button>
-        </div>
-      </form>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 14px;">הווילות שלי</h3>
-      <div class="toolbar">
-        <input type="search" id="gr-search" placeholder="חיפוש לפי שם, איש קשר, כתובת או הערות...">
-      </div>
-      <div class="table-wrap">
-        <table id="gettingReadyTable">
-          <thead><tr><th>שם העסק</th><th>איש קשר</th><th>טלפון</th><th>כתובת</th><th>מחיר</th><th>מסמך מצורף</th><th>הערות</th><th></th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <div class="empty" id="gettingReadyEmpty" style="display:none;">עדיין לא הוספת וילות התארגנות.</div>
-      <div class="empty" id="gettingReadyNoMatch" style="display:none;">אין וילות שתואמות לחיפוש.</div>
-    </div>
-  </section>
-
   <!-- VENDORS -->
   <section class="tab" id="tab-vendors">
     <div class="card">
@@ -418,7 +302,7 @@
   <!-- BUDGET -->
   <section class="tab" id="tab-budget">
     <div class="stat-row">
-      <div class="stat-card"><div class="n" id="b-total">₪0</div><div class="l">עלות כוללת (ספקים, אטרקציות ווילות)</div></div>
+      <div class="stat-card"><div class="n" id="b-total">₪0</div><div class="l">עלות כוללת (ספקים)</div></div>
       <div class="stat-card"><div class="n" id="b-paid">₪0</div><div class="l">שולם</div></div>
       <div class="stat-card"><div class="n" id="b-left">₪0</div><div class="l">נותר לשלם</div></div>
     </div>
@@ -451,15 +335,6 @@
     </div>
 
     <div class="card">
-      <h3>פילוח לפי סוג</h3>
-      <div class="stat-row">
-        <div class="stat-card"><div class="n" id="b-vendorsTotal">₪0</div><div class="l">ספקים</div></div>
-        <div class="stat-card"><div class="n" id="b-attractionsTotal">₪0</div><div class="l">אטרקציות</div></div>
-        <div class="stat-card"><div class="n" id="b-gettingReadyTotal">₪0</div><div class="l">וילות התארגנות</div></div>
-      </div>
-    </div>
-
-    <div class="card">
       <h3>עלות ממוצעת לאדם</h3>
       <form id="venue-commitment-form" novalidate>
         <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
@@ -475,14 +350,14 @@
         <div class="stat-card"><div class="n" id="b-perConfirmed">₪0</div><div class="l">לפי מי שאישר הגעה</div></div>
       </div>
       <p style="font-size:12.5px;color:#8A8378;margin:0;">
-        "לפי ההתחייבות לאולם" הוא העלות הכוללת (ספקים, אטרקציות ווילות התארגנות), חלקי ההתחייבות המספרית לאולם שהוגדרה למעלה —
+        "לפי ההתחייבות לאולם" הוא העלות הכוללת (ספקים), חלקי ההתחייבות המספרית לאולם שהוגדרה למעלה —
         ואינו מושפע ממספר האנשים ברשימת המוזמנים. "לפי מי שאישר הגעה" מחושב לפי מספר האנשים שאישרו הגעה בפועל ברשימת המוזמנים.
       </p>
     </div>
     <div class="card">
       <h3>פילוח לפי קטגוריה</h3>
       <div id="budgetBars"></div>
-      <div class="empty" id="budgetEmpty" style="display:none;">הוסיפי ספקים, אטרקציות או וילות התארגנות כדי לראות פילוח תקציב.</div>
+      <div class="empty" id="budgetEmpty" style="display:none;">הוסיפי ספקים כדי לראות פילוח תקציב.</div>
     </div>
   </section>
 
@@ -560,8 +435,6 @@
 <script src="js/data/repository.js"></script>
 <script src="js/overview.js"></script>
 <script src="js/guests.js"></script>
-<script src="js/attractions.js"></script>
-<script src="js/gettingReady.js"></script>
 <script src="js/vendors.js"></script>
 <script src="js/budget.js"></script>
 <script src="js/tasks.js"></script>
