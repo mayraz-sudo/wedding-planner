@@ -17,7 +17,7 @@ function applyGuestFilters(list){
     if(guestsFilter.side !== 'all' && g.side !== guestsFilter.side) return false;
     if(guestsFilter.status !== 'all' && g.status !== guestsFilter.status) return false;
     if(term){
-      const haystack = `${g.name} ${g.phone||''} ${g.email||''} ${g.notes||''}`.toLowerCase();
+      const haystack = `${g.name} ${g.phone||''} ${g.email||''} ${g.notes||''} ${g.diet||''}`.toLowerCase();
       if(!haystack.includes(term)) return false;
     }
     return true;
@@ -43,6 +43,7 @@ function renderGuests(){
       <td data-label="טלפון">${phoneCell}</td>
       <td data-label="מייל">${emailCell}</td>
       <td data-label="צפי מתנה">${money(g.giftAmount||0)}</td>
+      <td data-label="הגבלות תזונה">${escapeHtml(g.diet||'—')}</td>
       <td data-label="הערות">${escapeHtml(g.notes||'—')}</td>
       <td data-label="" style="white-space:nowrap;">
         <button class="btn secondary" data-edit-guest="${g.id}" style="color:var(--gold-deep);border-color:var(--gold-deep);margin-left:6px;">עריכה</button>
@@ -76,6 +77,7 @@ function renderGuests(){
       document.getElementById('g-phone').value = g.phone || '';
       document.getElementById('g-email').value = g.email || '';
       document.getElementById('g-gift').value = g.giftAmount || '';
+      document.getElementById('g-diet').value = g.diet || '';
       document.getElementById('g-notes').value = g.notes || '';
       setFieldValidity('g-phone', 'g-phone-error', true, '');
       setFieldValidity('g-email', 'g-email-error', true, '');
@@ -118,6 +120,7 @@ function cancelGuestEdit(){
   document.getElementById('g-phone').value='';
   document.getElementById('g-email').value='';
   document.getElementById('g-gift').value='';
+  document.getElementById('g-diet').value='';
   document.getElementById('g-notes').value='';
   document.getElementById('g-side').selectedIndex = 0;
   document.getElementById('g-status').selectedIndex = 0;
@@ -152,6 +155,7 @@ document.getElementById('add-guest-form').addEventListener('submit', async (e)=>
     phone,
     email,
     giftAmount: Number(document.getElementById('g-gift').value) || 0,
+    diet: document.getElementById('g-diet').value.trim(),
     notes: document.getElementById('g-notes').value.trim()
   };
 
@@ -245,6 +249,16 @@ document.getElementById('importBtn').addEventListener('click', async ()=>{
   }
 });
 
+// ---- Print ----
+document.getElementById('printGuestsBtn').addEventListener('click', ()=>{
+  if(!state.guests.length){ showToast('אין מוזמנים להדפסה', 'warning'); return; }
+  document.body.classList.add('print-guests-only');
+  window.print();
+});
+window.addEventListener('afterprint', ()=>{
+  document.body.classList.remove('print-guests-only');
+});
+
 // ---- Export to Excel ----
 document.getElementById('exportGuestsBtn').addEventListener('click', ()=>{
   if(!state.guests.length){ showToast('אין מוזמנים לייצוא', 'warning'); return; }
@@ -258,6 +272,7 @@ document.getElementById('exportGuestsBtn').addEventListener('click', ()=>{
       'טלפון': g.phone || '',
       'מייל': g.email || '',
       'צפי מתנה': g.giftAmount || 0,
+      'הגבלות תזונה': g.diet || '',
       'הערות': g.notes || ''
     }));
     const ws = XLSX.utils.json_to_sheet(rows);

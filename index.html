@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>מאי וצח מתחתנים</title>
+<script>
+// Applied before the stylesheet loads, so a saved dark-mode preference
+// doesn't flash light-then-dark on page load.
+try{
+  if(localStorage.getItem('wedding-mairaz-theme') === 'dark'){
+    document.documentElement.dataset.theme = 'dark';
+  }
+}catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Rubik:wght@300;400;500;600;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -13,6 +22,7 @@
 <body>
 
 <button class="btn secondary" id="signOutBtn" style="display:none;position:fixed;top:14px;left:14px;z-index:60;">התנתקות</button>
+<button class="btn secondary" id="themeToggleBtn" style="position:fixed;top:14px;right:14px;z-index:60;" aria-label="החלפת מצב כהה/בהיר">🌙</button>
 
 <div id="authScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;">
   <div class="card" style="max-width:380px;width:100%;">
@@ -72,6 +82,7 @@
     <button data-tab="overview" class="active">סקירה כללית</button>
     <button data-tab="guests">רשימת מוזמנים</button>
     <button data-tab="vendors">ספקים</button>
+    <button data-tab="schedule">לוח זמנים</button>
     <button data-tab="budget">תקציב</button>
     <button data-tab="tasks">משימות</button>
   </nav>
@@ -84,13 +95,17 @@
       <div class="stat-card"><div class="n" id="ov-vendorsCount">0</div><div class="l">ספקים</div></div>
       <div class="stat-card"><div class="n" id="ov-budgetPaid">₪0</div><div class="l">שולם עד כה</div></div>
     </div>
+    <div class="card" id="ov-reminders-card" style="display:none;border-color:var(--gold-deep);">
+      <h3>🔔 תזכורות להיום</h3>
+      <p id="ov-reminders" style="font-size:14px;line-height:1.9;color:var(--text-soft);margin-bottom:0;"></p>
+    </div>
     <div class="card">
       <h3>מה נשאר לעשות</h3>
-      <p id="ov-todo" style="font-size:14px;line-height:1.9;color:#5A5650;"></p>
+      <p id="ov-todo" style="font-size:14px;line-height:1.9;color:var(--text-soft);"></p>
     </div>
     <div class="card">
       <h3>גיבוי ושחזור</h3>
-      <p style="font-size:13.5px;color:#8A8378;margin-top:0;">
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
         המידע נשמר רק בדפדפן הזה. מומלץ להוריד גיבוי אחרי כל עדכון משמעותי —
         כך שאם תפתחי גרסה חדשה של האתר, או תעברי למכשיר אחר, תוכלי לשחזר הכל בלחיצה אחת.
       </p>
@@ -109,7 +124,7 @@
   <section class="tab" id="tab-guests">
     <div class="card">
       <h3>ייבוא מקובץ אקסל</h3>
-      <p style="font-size:13.5px;color:#8A8378;margin-top:0;">
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0;">
         בחרי קובץ אקסל (xlsx/xls/csv). מומלץ שבשורה הראשונה יהיו כותרות עמודה — למשל
         <b>שם</b>, <b>צד</b>, <b>כמות</b>, <b>סטטוס</b>, <b>שולחן</b> (או באנגלית name/side/count/status/table).
         עמודות שלא מזוהות פשוט יתעלמו מהן, ואפשר תמיד לערוך ידנית אחר כך.
@@ -151,6 +166,7 @@
             <div class="field-error" id="g-email-error" aria-live="polite"></div>
           </div>
           <div><label for="g-gift">צפי מתנה (₪)</label><input id="g-gift" type="number" min="0" placeholder="0"></div>
+          <div><label for="g-diet">הגבלות תזונה</label><input id="g-diet" placeholder="צמחוני, טבעוני, ללא גלוטן..."></div>
         </div>
         <div style="margin-bottom:12px;"><label for="g-notes">הערות</label><input id="g-notes" placeholder="פרטים נוספים, העדפות וכו׳"></div>
         <div style="display:flex;gap:10px;">
@@ -159,10 +175,13 @@
         </div>
       </form>
     </div>
-    <div class="card">
+    <div class="card guests-list-card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <h3 style="margin:0;">המוזמנים שלי</h3>
-        <button class="btn secondary" id="exportGuestsBtn" style="color:var(--gold-deep);border-color:var(--gold-deep);">ייצוא לאקסל</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn secondary" id="printGuestsBtn" style="color:var(--gold-deep);border-color:var(--gold-deep);">הדפסת הרשימה</button>
+          <button class="btn secondary" id="exportGuestsBtn" style="color:var(--gold-deep);border-color:var(--gold-deep);">ייצוא לאקסל</button>
+        </div>
       </div>
       <div class="toolbar">
         <input type="search" id="g-search" placeholder="חיפוש לפי שם, טלפון או מייל...">
@@ -182,7 +201,7 @@
       </div>
       <div class="table-wrap">
         <table id="guestsTable">
-          <thead><tr><th>שם</th><th>צד</th><th>אורחים</th><th>סטטוס</th><th>שולחן</th><th>טלפון</th><th>מייל</th><th>צפי מתנה</th><th>הערות</th><th></th></tr></thead>
+          <thead><tr><th>שם</th><th>צד</th><th>אורחים</th><th>סטטוס</th><th>שולחן</th><th>טלפון</th><th>מייל</th><th>צפי מתנה</th><th>הגבלות תזונה</th><th>הערות</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -247,7 +266,7 @@
 
     <div class="card" id="vendorPaymentsSection" style="display:none;">
       <h3 style="margin:0 0 4px;">לוח תשלומים — <span id="vendorPaymentsForName"></span></h3>
-      <p id="vendorPaymentsSummary" style="font-size:13.5px;color:#8A8378;margin:0 0 14px;"></p>
+      <p id="vendorPaymentsSummary" style="font-size:13.5px;color:var(--muted);margin:0 0 14px;"></p>
       <div id="vendorPaymentsList"></div>
       <div class="empty" id="vendorPaymentsEmpty" style="display:none;padding:14px 10px;">אין עדיין תשלומים רשומים.</div>
       <form id="add-payment-form" novalidate style="margin-top:14px;border-top:1px solid var(--ivory-deep);padding-top:14px;">
@@ -299,6 +318,29 @@
     </div>
   </section>
 
+  <!-- SCHEDULE -->
+  <section class="tab" id="tab-schedule">
+    <div class="card">
+      <h3 id="scheduleFormTitle">הוספת פריט ללוח הזמנים</h3>
+      <form id="add-schedule-form" novalidate>
+        <div class="form-grid">
+          <div><label for="sch-time">שעה</label><input id="sch-time" type="time"></div>
+          <div style="grid-column:span 2;"><label for="sch-title">אירוע</label><input id="sch-title" placeholder="למשל: קבלת פנים"></div>
+        </div>
+        <div style="margin-bottom:12px;"><label for="sch-notes">הערות</label><input id="sch-notes" placeholder="פרטים נוספים"></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn" id="addScheduleBtn" type="submit">הוספה ללוח הזמנים</button>
+          <button class="btn secondary" id="cancelScheduleEditBtn" type="button" style="display:none;">ביטול עריכה</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 14px;">סדר היום שלי</h3>
+      <div id="scheduleList"></div>
+      <div class="empty" id="scheduleEmpty" style="display:none;">עדיין לא הוספת פריטים ללוח הזמנים. התחילי למעלה 🤍</div>
+    </div>
+  </section>
+
   <!-- BUDGET -->
   <section class="tab" id="tab-budget">
     <div class="stat-row">
@@ -314,7 +356,7 @@
         <div class="stat-card"><div class="n" id="b-expectedIncome">₪0</div><div class="l">סה״כ הכנסה צפויה ממתנות</div></div>
         <div class="stat-card"><div class="n" id="b-expectedBalance">₪0</div><div class="l" id="b-expectedBalance-label">מאזן צפוי</div></div>
       </div>
-      <p style="font-size:12.5px;color:#8A8378;margin:0;">
+      <p style="font-size:12.5px;color:var(--muted);margin:0;">
         הכנסה צפויה ממתנות = סכום שדה "צפי מתנה" מכל המוזמנים ברשימה. מאזן צפוי = הכנסה צפויה ממתנות פחות סה״כ הוצאות החתונה.
       </p>
     </div>
@@ -349,7 +391,7 @@
         <div class="stat-card"><div class="n" id="b-perInvited">₪0</div><div class="l">לפי ההתחייבות לאולם</div></div>
         <div class="stat-card"><div class="n" id="b-perConfirmed">₪0</div><div class="l">לפי מי שאישר הגעה</div></div>
       </div>
-      <p style="font-size:12.5px;color:#8A8378;margin:0;">
+      <p style="font-size:12.5px;color:var(--muted);margin:0;">
         "לפי ההתחייבות לאולם" הוא העלות הכוללת (ספקים), חלקי ההתחייבות המספרית לאולם שהוגדרה למעלה —
         ואינו מושפע ממספר האנשים ברשימת המוזמנים. "לפי מי שאישר הגעה" מחושב לפי מספר האנשים שאישרו הגעה בפועל ברשימת המוזמנים.
       </p>
@@ -395,7 +437,7 @@
           <div><label for="task-reminder">תזכורת</label><input id="task-reminder" type="date"></div>
         </div>
         <button class="btn" id="addTaskBtn" type="submit">הוספה</button>
-        <p style="font-size:11.5px;color:#A39C90;margin:8px 0 0;">
+        <p style="font-size:11.5px;color:var(--muted-soft);margin:8px 0 0;">
           תזכורת נשמרת לעת עתה כתאריך בלבד — התראות אוטומטיות יתווספו בעדכון עתידי.
         </p>
       </form>
@@ -403,7 +445,7 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h3 style="margin:0;">המשימות שלי</h3>
-        <span style="font-size:13px;color:#8A8378;" id="tasksProgress"></span>
+        <span style="font-size:13px;color:var(--muted);" id="tasksProgress"></span>
       </div>
       <div class="bar-bg" style="margin-bottom:16px;"><div class="bar-fill" id="tasksProgressBar" style="width:0%;"></div></div>
       <div id="tasksList"></div>
@@ -427,6 +469,7 @@
 </div>
 
 <script src="js/config.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/ui/toast.js"></script>
 <script src="js/ui/confirmModal.js"></script>
@@ -436,6 +479,7 @@
 <script src="js/overview.js"></script>
 <script src="js/guests.js"></script>
 <script src="js/vendors.js"></script>
+<script src="js/schedule.js"></script>
 <script src="js/budget.js"></script>
 <script src="js/tasks.js"></script>
 <script src="js/main.js"></script>

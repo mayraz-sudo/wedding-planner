@@ -48,7 +48,8 @@ function createEntityRepository(collection){
 const Repository = {
   guests: createEntityRepository('guests'),
   vendors: createEntityRepository('vendors'),
-  tasks: createEntityRepository('tasks')
+  tasks: createEntityRepository('tasks'),
+  schedule: createEntityRepository('schedule')
 };
 
 // Used directly by main.js/budget.js for scalar app-level settings

@@ -7,6 +7,15 @@ function renderCountdown(){
 }
 
 // ---- Overview ----
+function getTodaysReminders(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  return state.tasks.filter(t => {
+    if(t.done || !t.reminderAt) return false;
+    const r = new Date(t.reminderAt + 'T00:00:00');
+    return r <= today;
+  });
+}
+
 function renderOverview(){
   const invited = state.guests.reduce((s,g)=>s+(g.count||0),0);
   const confirmed = state.guests.filter(g=>g.status==='confirmed').reduce((s,g)=>s+(g.count||0),0);
@@ -15,6 +24,13 @@ function renderOverview(){
   document.getElementById('ov-guestsConfirmed').textContent = confirmed;
   document.getElementById('ov-vendorsCount').textContent = state.vendors.length;
   document.getElementById('ov-budgetPaid').textContent = money(paid);
+
+  const reminders = getTodaysReminders();
+  const remindersCard = document.getElementById('ov-reminders-card');
+  remindersCard.style.display = reminders.length ? 'block' : 'none';
+  if(reminders.length){
+    document.getElementById('ov-reminders').innerHTML = reminders.map(t=>'• '+escapeHtml(t.text)).join('<br>');
+  }
 
   const todos = [];
   if(!state.guests.length) todos.push('להתחיל להוסיף מוזמנים לרשימה');

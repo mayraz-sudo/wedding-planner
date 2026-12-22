@@ -21,12 +21,14 @@ css/
   styles.css
 js/
   config.js                         ← Supabase connection settings (empty = local-only mode)
+  theme.js
   utils.js
   auth.js
   main.js
   overview.js
   guests.js
   vendors.js
+  schedule.js
   budget.js
   tasks.js
   data/
@@ -128,8 +130,8 @@ static deployment if you leave it off.
 ## 5. Post-upload checklist
 
 - [ ] `index.html` opens at your domain (or chosen subfolder) without errors
-- [ ] All 5 tabs (סקירה כללית, רשימת מוזמנים, ספקים, תקציב, משימות) switch
-      correctly
+- [ ] All 6 tabs (סקירה כללית, רשימת מוזמנים, ספקים, לוח זמנים, תקציב, משימות)
+      switch correctly
 - [ ] Adding a guest/vendor/task works and persists after a page refresh
 - [ ] Excel import/export on the guest list works (requires internet access
       to load the SheetJS library from its CDN — see below)

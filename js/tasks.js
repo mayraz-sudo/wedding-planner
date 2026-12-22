@@ -61,6 +61,7 @@ function renderTasks(){
       await Repository.tasks.remove(btn.dataset.taskDel);
       state.tasks = await Repository.tasks.list();
       renderTasks();
+      renderOverview();
     });
   });
 }
@@ -85,5 +86,6 @@ document.getElementById('add-task-form').addEventListener('submit', async (e)=>{
   document.getElementById('task-due').value = '';
   document.getElementById('task-reminder').value = '';
   renderTasks();
+  renderOverview();
   showToast('המשימה נוספה', 'success');
 });
