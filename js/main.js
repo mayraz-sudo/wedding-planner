@@ -132,4 +132,5 @@ document.getElementById('restoreFile').addEventListener('change', async (e)=>{
   e.target.value = '';
 });
 
-loadState();
+// loadState() is kicked off by auth.js — immediately in local-only mode
+// (no Supabase configured), or after a successful login once Supabase is.

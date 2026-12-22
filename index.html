@@ -7,10 +7,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Rubik:wght@300;400;500;600;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<div class="wrap">
+
+<button class="btn secondary" id="signOutBtn" style="display:none;position:fixed;top:14px;left:14px;z-index:60;">התנתקות</button>
+
+<div id="authScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="max-width:380px;width:100%;">
+    <h3 style="text-align:center;">התחברות</h3>
+    <form id="login-form" novalidate>
+      <div style="margin-bottom:12px;">
+        <label for="auth-email">אימייל</label>
+        <input id="auth-email" type="email" dir="ltr" style="text-align:right;" required>
+      </div>
+      <div style="margin-bottom:6px;">
+        <label for="auth-password">סיסמה</label>
+        <input id="auth-password" type="password" dir="ltr" style="text-align:right;" required>
+      </div>
+      <div class="field-error" id="auth-error" aria-live="polite" style="margin-bottom:8px;"></div>
+      <button class="btn" type="submit" id="loginBtn" style="width:100%;">התחברות</button>
+    </form>
+  </div>
+</div>
+
+<div class="wrap" id="appScreen" style="display:none;">
 
   <header>
     <div class="eyebrow">מתחתנים</div>
@@ -529,10 +551,12 @@
   </div>
 </div>
 
+<script src="js/config.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/ui/toast.js"></script>
 <script src="js/ui/confirmModal.js"></script>
 <script src="js/data/localStorageAdapter.js"></script>
+<script src="js/data/supabaseAdapter.js"></script>
 <script src="js/data/repository.js"></script>
 <script src="js/overview.js"></script>
 <script src="js/guests.js"></script>
@@ -542,5 +566,6 @@
 <script src="js/budget.js"></script>
 <script src="js/tasks.js"></script>
 <script src="js/main.js"></script>
+<script src="js/auth.js"></script>
 </body>
 </html>
