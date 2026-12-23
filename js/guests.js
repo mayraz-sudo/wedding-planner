@@ -1,6 +1,38 @@
 // ---- Guests ----
-let guestsFilter = { search: '', side: 'all', status: 'all' };
+let guestsFilter = { search: '', side: 'all', status: 'all', phone: 'all' };
 let editingGuestId = null;
+
+// Starting suggestions only — the category field is free text (with
+// autocomplete), so any category actually used by a guest is folded in too,
+// and new ones can be typed on the fly without any "manage categories" step.
+const DEFAULT_GUEST_CATEGORIES = [
+  'משפחת הכלה',
+  'משפחת החתן',
+  'חברות מאי',
+  'חברים של צח',
+  'חברים של ההורים',
+  'עבודה - צח',
+  'לימודים - צח',
+  'משותפים'
+];
+
+function getAllGuestCategories(){
+  const used = state.guests.map(g=>g.side).filter(Boolean);
+  return [...new Set([...DEFAULT_GUEST_CATEGORIES, ...used])];
+}
+
+function populateGuestCategoryOptions(){
+  const categories = getAllGuestCategories();
+
+  const datalist = document.getElementById('guestCategoriesList');
+  datalist.innerHTML = categories.map(c=>`<option value="${escapeHtml(c)}"></option>`).join('');
+
+  const filterSelect = document.getElementById('g-filter-side');
+  const current = filterSelect.value;
+  filterSelect.innerHTML = '<option value="all">כל הקטגוריות</option>' +
+    categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  filterSelect.value = categories.includes(current) ? current : 'all';
+}
 
 function statusLabel(s){
   return s === 'confirmed' ? 'אישר הגעה' : s === 'declined' ? 'לא מגיע' : s === 'unknown' ? 'לא ידוע' : 'ממתין לתשובה';
@@ -16,6 +48,8 @@ function applyGuestFilters(list){
   return list.filter(g => {
     if(guestsFilter.side !== 'all' && g.side !== guestsFilter.side) return false;
     if(guestsFilter.status !== 'all' && g.status !== guestsFilter.status) return false;
+    if(guestsFilter.phone === 'has' && !g.phone) return false;
+    if(guestsFilter.phone === 'missing' && g.phone) return false;
     if(term){
       const haystack = `${g.name} ${g.phone||''} ${g.email||''} ${g.notes||''} ${g.diet||''}`.toLowerCase();
       if(!haystack.includes(term)) return false;
@@ -25,6 +59,7 @@ function applyGuestFilters(list){
 }
 
 function renderGuests(){
+  populateGuestCategoryOptions();
   const tbody = document.querySelector('#guestsTable tbody');
   tbody.innerHTML = '';
   const filtered = applyGuestFilters(state.guests);
@@ -36,7 +71,7 @@ function renderGuests(){
     const emailCell = g.email ? `<a href="mailto:${escapeHtml(g.email)}" style="color:inherit;">${escapeHtml(g.email)}</a>` : '—';
     tr.innerHTML = `
       <td data-label="שם">${escapeHtml(g.name)}</td>
-      <td data-label="צד">${escapeHtml(g.side)}</td>
+      <td data-label="קטגוריה">${escapeHtml(g.side)}</td>
       <td data-label="אורחים">${g.count}</td>
       <td data-label="סטטוס"><span class="status-pill ${statusClass(g.status)}">${statusLabel(g.status)}</span></td>
       <td data-label="שולחן">${escapeHtml(g.table||'—')}</td>
@@ -102,6 +137,10 @@ document.getElementById('g-filter-status').addEventListener('change', ()=>{
   guestsFilter.status = document.getElementById('g-filter-status').value;
   renderGuests();
 });
+document.getElementById('g-filter-phone').addEventListener('change', ()=>{
+  guestsFilter.phone = document.getElementById('g-filter-phone').value;
+  renderGuests();
+});
 
 document.getElementById('g-phone').addEventListener('blur', ()=>{
   const v = document.getElementById('g-phone').value.trim();
@@ -122,7 +161,7 @@ function cancelGuestEdit(){
   document.getElementById('g-gift').value='';
   document.getElementById('g-diet').value='';
   document.getElementById('g-notes').value='';
-  document.getElementById('g-side').selectedIndex = 0;
+  document.getElementById('g-side').value = '';
   document.getElementById('g-status').selectedIndex = 0;
   setFieldValidity('g-phone', 'g-phone-error', true, '');
   setFieldValidity('g-email', 'g-email-error', true, '');
@@ -137,6 +176,8 @@ document.getElementById('add-guest-form').addEventListener('submit', async (e)=>
   e.preventDefault();
   const name = document.getElementById('g-name').value.trim();
   if(!name){ showToast('נא להזין שם', 'warning'); return; }
+  const side = document.getElementById('g-side').value.trim();
+  if(!side){ showToast('נא להזין או לבחור קטגוריה', 'warning'); return; }
 
   const phone = document.getElementById('g-phone').value.trim();
   const email = document.getElementById('g-email').value.trim();
@@ -148,7 +189,7 @@ document.getElementById('add-guest-form').addEventListener('submit', async (e)=>
 
   const data = {
     name,
-    side: document.getElementById('g-side').value,
+    side,
     count: Number(document.getElementById('g-count').value) || 1,
     status: document.getElementById('g-status').value,
     table: document.getElementById('g-table').value.trim(),
@@ -224,8 +265,10 @@ document.getElementById('importBtn').addEventListener('click', async ()=>{
     for(const row of rows){
       const name = String(row[nameKey]||'').trim();
       if(!name) continue;
+      // No longer a fixed set of categories — any value from the file is kept as-is,
+      // only an empty one gets a default.
       let side = sideKey ? String(row[sideKey]||'').trim() : '';
-      if(!['כלה','חתן','משותף'].includes(side)) side = side || 'משותף';
+      side = side || 'משותפים';
       const count = countKey ? (Number(row[countKey]) || 1) : 1;
       const status = statusKey ? mapStatus(row[statusKey]) : 'pending';
       const table = tableKey ? String(row[tableKey]||'').trim() : '';

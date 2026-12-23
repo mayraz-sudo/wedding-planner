@@ -138,12 +138,10 @@ try{
       <form id="add-guest-form" novalidate>
         <div class="form-grid">
           <div><label for="g-name">שם</label><input id="g-name" placeholder="שם מלא"></div>
-          <div><label for="g-side">צד</label>
-            <select id="g-side">
-              <option value="כלה">משפחת/חברי הכלה</option>
-              <option value="חתן">משפחת/חברי החתן</option>
-              <option value="משותף">משותפים</option>
-            </select>
+          <div>
+            <label for="g-side">קטגוריה</label>
+            <input id="g-side" list="guestCategoriesList" placeholder="לדוגמה: חברות מאי">
+            <datalist id="guestCategoriesList"></datalist>
           </div>
           <div><label for="g-count">מספר אורחים</label><input id="g-count" type="number" min="1" value="1"></div>
           <div><label for="g-status">סטטוס</label>
@@ -186,10 +184,7 @@ try{
       <div class="toolbar">
         <input type="search" id="g-search" placeholder="חיפוש לפי שם, טלפון או מייל...">
         <select id="g-filter-side">
-          <option value="all">כל הצדדים</option>
-          <option value="כלה">משפחת/חברי הכלה</option>
-          <option value="חתן">משפחת/חברי החתן</option>
-          <option value="משותף">משותפים</option>
+          <option value="all">כל הקטגוריות</option>
         </select>
         <select id="g-filter-status">
           <option value="all">כל הסטטוסים</option>
@@ -198,10 +193,15 @@ try{
           <option value="declined">לא מגיע</option>
           <option value="unknown">לא ידוע</option>
         </select>
+        <select id="g-filter-phone">
+          <option value="all">כל הטלפונים</option>
+          <option value="has">יש טלפון</option>
+          <option value="missing">חסר טלפון</option>
+        </select>
       </div>
       <div class="table-wrap">
         <table id="guestsTable">
-          <thead><tr><th>שם</th><th>צד</th><th>אורחים</th><th>סטטוס</th><th>שולחן</th><th>טלפון</th><th>מייל</th><th>צפי מתנה</th><th>הגבלות תזונה</th><th>הערות</th><th></th></tr></thead>
+          <thead><tr><th>שם</th><th>קטגוריה</th><th>אורחים</th><th>סטטוס</th><th>שולחן</th><th>טלפון</th><th>מייל</th><th>צפי מתנה</th><th>הגבלות תזונה</th><th>הערות</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
